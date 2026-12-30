@@ -1,0 +1,36 @@
+diff --git a/Documentation/ABI/testing/sysfs-class-gnss b/Documentation/ABI/testing/sysfs-class-gnss
+index c634f4961..9d01969ff 100644
+--- a/Documentation/ABI/testing/sysfs-class-gnss
++++ b/Documentation/ABI/testing/sysfs-class-gnss
+@@ -12,6 +12,7 @@ Description:
+ 			"UBX"		UBX
+ 			"MTK"		MediaTek PMTK
+ 			"KEPLER"	Samsung KEPLER protocol
++			"BCM"		Broadcom binary
+ 			========	=======================
+ 
+ 		Note that also non-"NMEA" type receivers typically support a
+diff --git a/drivers/gnss/core.c b/drivers/gnss/core.c
+index 4bb1f9592..c03d6e83f 100644
+--- a/drivers/gnss/core.c
++++ b/drivers/gnss/core.c
+@@ -350,6 +350,7 @@ static const char * const gnss_type_names[GNSS_TYPE_COUNT] = {
+ 	[GNSS_TYPE_UBX]		= "UBX",
+ 	[GNSS_TYPE_MTK]		= "MTK",
+ 	[GNSS_TYPE_KEPLER]	= "KEPLER",
++	[GNSS_TYPE_BCM]		= "BCM",
+ };
+ 
+ static const char *gnss_type_name(const struct gnss_device *gdev)
+diff --git a/include/linux/gnss.h b/include/linux/gnss.h
+index 00abffa75..5b1c7e6ab 100644
+--- a/include/linux/gnss.h
++++ b/include/linux/gnss.h
+@@ -24,6 +24,7 @@ enum gnss_type {
+ 	GNSS_TYPE_UBX,
+ 	GNSS_TYPE_MTK,
+ 	GNSS_TYPE_KEPLER,
++	GNSS_TYPE_BCM,
+ 
+ 	GNSS_TYPE_COUNT
+ };

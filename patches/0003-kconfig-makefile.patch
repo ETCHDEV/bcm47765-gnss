@@ -1,0 +1,45 @@
+diff --git a/drivers/gnss/Kconfig b/drivers/gnss/Kconfig
+index b6b0fe837..f696176f7 100644
+--- a/drivers/gnss/Kconfig
++++ b/drivers/gnss/Kconfig
+@@ -16,6 +16,26 @@ if GNSS
+ config GNSS_SERIAL
+ 	tristate
+ 
++config GNSS_BCM_SPI
++	tristate "Broadcom BCM47765 GNSS receiver support"
++	depends on SPI
++	depends on GPIOLIB || COMPILE_TEST
++	help
++	  Say Y here if you have a Broadcom BCM47765 GNSS receiver which uses
++	  SPI, as in the Google Pixel 8 and Pixel 8 Pro.
++
++	  This driver only carries data between the receiver and user space. It
++	  does not give a position on its own. That needs a program which loads
++	  the firmware into the receiver and computes the position from its
++	  measurements, and the only known ones are proprietary. Without them
++	  tools/gnss/bcm-version.py can ask the receiver for its version. The
++	  related BCM47752 answers that without firmware.
++
++	  To compile this driver as a module, choose M here: the module will
++	  be called gnss-bcm-spi.
++
++	  If unsure, say N.
++
+ config GNSS_MTK_SERIAL
+ 	tristate "Mediatek GNSS receiver support"
+ 	depends on SERIAL_DEV_BUS
+diff --git a/drivers/gnss/Makefile b/drivers/gnss/Makefile
+index 25fed1686..9a0556cd9 100644
+--- a/drivers/gnss/Makefile
++++ b/drivers/gnss/Makefile
+@@ -9,6 +9,9 @@ gnss-y := core.o
+ obj-$(CONFIG_GNSS_SERIAL)		+= gnss-serial.o
+ gnss-serial-y := serial.o
+ 
++obj-$(CONFIG_GNSS_BCM_SPI)		+= gnss-bcm-spi.o
++gnss-bcm-spi-y := bcm-spi.o
++
+ obj-$(CONFIG_GNSS_MTK_SERIAL)		+= gnss-mtk.o
+ gnss-mtk-y := mtk.o
+ 
