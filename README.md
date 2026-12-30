@@ -4,7 +4,13 @@ Carries data to and from the Broadcom BCM47765 GNSS receiver on SPI, as in the G
 
 **It does not give a position on its own.** The receiver needs a program that loads its firmware and computes the position, and the only known ones are closed programs from Broadcom.
 
-**Not tested on a phone yet.** It only compiles so far. The device tree node is disabled on purpose.
+**The connection works on a Pixel 8.** The receiver answers the version request:
+
+```
+ASIC 0x4776a00c, ROM 0x063c3b05, patch level 0
+```
+
+30 requests in a row, 8 times unloading and loading the driver, and writes of up to 20000 bytes went well. The phone also slept 8 times with the receiver on, and it answered after each. No firmware was loaded and no position was tried yet. The Pixel 8 Pro has the same wiring in Google's device tree, but nobody has tested it. The device tree node is still disabled, because without the other program it is of no use.
 
 ## Files
 | File | |

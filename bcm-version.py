@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Ask a Broadcom BCM477x GNSS receiver for its version
 
-The ROM of the related BCM47752 answers this without firmware. That is expected
-of the BCM47765 too, but nobody has seen it yet. An answer proves that the bus,
-the GPIOs and the supplies work. No answer does not prove that they are broken,
-as the receiver may need its firmware first. This says nothing about positions.
+The ROM of the BCM47765 answers this without firmware. An answer proves that the
+bus, the GPIOs and the supplies work. This says nothing about positions.
 
 The framing is from Broadcom's GPL drivers for Samsung phones (bbd_rpc_lh.c and
 bcm_gps_regs.c), the version request from the Galaxy S10 port of Linux at
