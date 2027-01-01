@@ -7,7 +7,7 @@ $schema: http://devicetree.org/meta-schemas/core.yaml#
 title: Broadcom BCM47765 GNSS receiver on SPI
 
 maintainers:
-  - Arjun Talekar <ETCHDEV@users.noreply.github.com>
+  - Arjun Talekar <arjun22talekar@gmail.com>
 
 description:
   The BCM47765 is a dual frequency GNSS receiver. The host uses it over SPI,
