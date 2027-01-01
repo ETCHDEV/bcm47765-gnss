@@ -7,7 +7,7 @@ Carries data to and from the Broadcom BCM47765 GNSS receiver on SPI, as in the G
 **It works on a Pixel 8.** The receiver answers the version request without any firmware:
 
 ```
-ASIC 0x4776a00c, ROM 0x063c3b05, patch level 0
+ASIC 0x054776a0, ROM 0x00063c3b, patch level 0
 ```
 
 With Broadcom's programs from the phone's own Android the firmware was loaded through `/dev/gnss0` at every one of more than 20 starts, the receiver gave sentences every second, and the first position came after 61 seconds at a window. 16 sleeps in a row went well, with the programs stopped before each. These programs are not part of this repository and must not be shared.

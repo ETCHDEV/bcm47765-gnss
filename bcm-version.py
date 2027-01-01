@@ -122,9 +122,12 @@ def version(fd):
     os.write(fd, encode(seq, FLAG_RELIABLE, bytes([reliable]),
                         bytes([RPC_GET_VERSION, 0])))
     for flags, payload in frames(fd, 2):
-        if (not flags & FLAG_INTERNAL and len(payload) >= 14 and
-                payload[0] == RPC_VERSION and payload[1] >= 12):
-            return struct.unpack_from("<III", payload, 2)
+        if flags & FLAG_INTERNAL or len(payload) < 3 or payload[0] != RPC_VERSION:
+            continue
+        # The length can have two bytes, also if it is short
+        start = 3 if payload[1] & 0x80 else 2
+        if len(payload) >= start + 12:
+            return struct.unpack_from("<III", payload, start)
     sys.exit("in sync, but no answer to the version request")
 
 
