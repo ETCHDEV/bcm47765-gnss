@@ -76,7 +76,10 @@ def frames(fd, timeout):
     while (left := deadline - time.monotonic()) > 0:
         if not select.select([fd], [], [], left)[0]:
             return
-        for byte in os.read(fd, 4096):
+        data = os.read(fd, 4096)
+        if not data:    # the device is gone
+            return
+        for byte in data:
             if byte in (0x11, 0x13):
                 continue
             if not escaped:

@@ -1,12 +1,12 @@
 diff --git a/Documentation/ABI/testing/sysfs-class-gnss b/Documentation/ABI/testing/sysfs-class-gnss
-index c634f4961..9d01969ff 100644
+index c634f4961..f64c08e87 100644
 --- a/Documentation/ABI/testing/sysfs-class-gnss
 +++ b/Documentation/ABI/testing/sysfs-class-gnss
 @@ -12,6 +12,7 @@ Description:
  			"UBX"		UBX
  			"MTK"		MediaTek PMTK
  			"KEPLER"	Samsung KEPLER protocol
-+			"BCM"		Broadcom binary
++			"BCM"		Broadcom BCM477x binary
  			========	=======================
  
  		Note that also non-"NMEA" type receivers typically support a

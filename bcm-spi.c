@@ -51,7 +51,6 @@
 
 #define BCM_HDR_LEN		3
 #define BCM_FRAME_LEN		SZ_8K
-#define BCM_MAX_PAYLOAD		(BCM_FRAME_LEN - BCM_HDR_LEN)
 
 /* Receive buffer of the receiver after it was started */
 #define BCM_INITIAL_SPACE	6144
@@ -89,9 +88,11 @@ static const unsigned int bcm_block_size[] = { 32, 256, SZ_2K, SZ_16K };
  * @irq:	Interrupt of @host_req.
  * @active:	The device is open.
  * @backoff_ms:	Last pause after a failed read, only used by the IRQ thread.
+ * @rx_failed:	The failure was logged, and no read was good since then.
  * @lock:	Serializes the use of the bus, @mcu_req, @requested, @space and the
  *		buffers.
  * @space:	Bytes that the receiver can take.
+ * @max_payload: Most bytes in a frame, without the header.
  * @tx_buf:	Frame to the receiver.
  * @rx_buf:	Frame from the receiver.
  */
@@ -109,9 +110,11 @@ struct bcm_gnss {
 
 	bool active;
 	unsigned int backoff_ms;
+	bool rx_failed;
 
 	struct mutex lock; /* bus, mcu_req, space and buffers */
 	unsigned int space;
+	unsigned int max_payload;
 	u8 *tx_buf;
 	u8 *rx_buf;
 };
@@ -251,7 +254,7 @@ static int bcm_read_frame(struct bcm_gnss *bcm)
 	if (ret <= 0)
 		return ret;
 
-	len = min(ret, BCM_MAX_PAYLOAD);
+	len = min_t(unsigned int, ret, bcm->max_payload);
 	memset(bcm->tx_buf + BCM_HDR_LEN, 0, len);
 
 	ret = bcm_transfer(bcm, BCM_CMD_READ, len);
@@ -288,7 +291,7 @@ static int bcm_write_frame(struct bcm_gnss *bcm, const u8 *buf, size_t count,
 		}
 	}
 
-	len = min3(count, bcm->space, BCM_MAX_PAYLOAD);
+	len = min3(count, bcm->space, bcm->max_payload);
 	memcpy(bcm->tx_buf + BCM_HDR_LEN, buf, len);
 
 	ret = bcm_transfer(bcm, BCM_CMD_WRITE, len);
@@ -340,11 +343,15 @@ static irqreturn_t bcm_irq_thread(int irq, void *data)
 	ret = bcm_receive(bcm);
 	if (!ret) {
 		bcm->backoff_ms = 0;
+		bcm->rx_failed = false;
 		return IRQ_HANDLED;
 	}
 
-	if (ret != -ENODATA)
+	/* Once is enough if the receiver hangs, as this goes on until close */
+	if (ret != -ENODATA && !bcm->rx_failed) {
 		dev_warn_ratelimited(&bcm->spi->dev, "RX failed: %d\n", ret);
+		bcm->rx_failed = true;
+	}
 
 	/*
 	 * The line may still be high, and then the interrupt comes again right
@@ -370,6 +377,7 @@ static int bcm_open(struct gnss_device *gdev)
 
 	bcm->space = BCM_INITIAL_SPACE;
 	bcm->backoff_ms = 0;
+	bcm->rx_failed = false;
 	bcm->active = true;
 	enable_irq(bcm->irq);
 
@@ -435,12 +443,21 @@ static int bcm_probe(struct spi_device *spi)
 	unsigned long trigger;
 	int ret;
 
+	if (spi->controller->flags & (SPI_CONTROLLER_HALF_DUPLEX |
+				      SPI_CONTROLLER_NO_RX |
+				      SPI_CONTROLLER_NO_TX) ||
+	    spi->mode & (SPI_3WIRE | SPI_NO_RX | SPI_NO_TX))
+		return dev_err_probe(dev, -EINVAL,
+				     "SPI has to be full duplex\n");
+
 	bcm = devm_kzalloc_obj(dev, *bcm);
 	if (!bcm)
 		return -ENOMEM;
 
 	bcm->spi = spi;
 	spi_set_drvdata(spi, bcm);
+	bcm->max_payload = min(BCM_FRAME_LEN, spi_max_transfer_size(spi)) -
+			   BCM_HDR_LEN;
 
 	INIT_DELAYED_WORK(&bcm->sleep_work, bcm_sleep_work);
 
@@ -478,6 +495,7 @@ static int bcm_probe(struct spi_device *spi)
 	if (bcm->irq < 0)
 		return dev_err_probe(dev, bcm->irq, "no IRQ for host-req\n");
 
+	/* The vendor never turns these off, so that is not tested */
 	ret = devm_regulator_bulk_get_enable(dev, ARRAY_SIZE(bcm_supply_names),
 					     bcm_supply_names);
 	if (ret)

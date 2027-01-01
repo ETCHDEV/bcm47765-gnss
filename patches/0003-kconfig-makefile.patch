@@ -1,8 +1,8 @@
 diff --git a/drivers/gnss/Kconfig b/drivers/gnss/Kconfig
-index b6b0fe837..f696176f7 100644
+index b6b0fe837..cb9cf85bf 100644
 --- a/drivers/gnss/Kconfig
 +++ b/drivers/gnss/Kconfig
-@@ -16,6 +16,26 @@ if GNSS
+@@ -16,6 +16,24 @@ if GNSS
  config GNSS_SERIAL
  	tristate
  
@@ -12,14 +12,12 @@ index b6b0fe837..f696176f7 100644
 +	depends on GPIOLIB || COMPILE_TEST
 +	help
 +	  Say Y here if you have a Broadcom BCM47765 GNSS receiver which uses
-+	  SPI, as in the Google Pixel 8 and Pixel 8 Pro.
++	  SPI, for example in the Google Pixel 8 and Pixel 8 Pro.
 +
 +	  This driver only carries data between the receiver and user space. It
 +	  does not give a position on its own. That needs a program which loads
 +	  the firmware into the receiver and computes the position from its
-+	  measurements, and the only known ones are proprietary. Without them
-+	  tools/gnss/bcm-version.py can ask the receiver for its version. The
-+	  related BCM47752 answers that without firmware.
++	  measurements, and the only known ones are proprietary.
 +
 +	  To compile this driver as a module, choose M here: the module will
 +	  be called gnss-bcm-spi.
